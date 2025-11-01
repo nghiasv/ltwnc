@@ -1,0 +1,16 @@
+﻿@* View này KHÔNG cần model,
+    nó lấy dữ liệu từ ViewBag (TongSoLuong, TongThanhTien)
+    do Action "CartPartial" trong CartController truyền sang.
+*@
+
+<div class="cart_title">Shopping cart</div>
+<div class="cart_details">
+    @ViewBag.TotalItems items <br />
+    <span class="border_cart"></span> Total: <span class="price">@String.Format("{0:N0}", ViewBag.TotalPrice) VNĐ</span>
+</div>
+<div class="cart_icon">
+    <a href="@Url.Action("Index", "GioHang" +
+            "")" title="Xem giỏ hàng">
+        <img src="@Url.Content("~/images/shoppingcart.png")" alt="" width="48" height="48" border="0" />
+    </a>
+</div>

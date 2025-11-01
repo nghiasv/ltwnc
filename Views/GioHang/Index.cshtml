@@ -1,0 +1,190 @@
+﻿@model IEnumerable<QUANLYBANHANG_MVC.Models.GioHangItem>
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* CSS đơn giản cho trang giỏ hàng */
+    .cart-container {
+        font-family: Arial, sans-serif;
+    }
+
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+        .cart-table th, .cart-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .cart-table th {
+            background-color: #f4f4f4;
+        }
+
+        .cart-table img {
+            width: 60px;
+            height: 60px;
+            border-radius: 4px;
+        }
+
+    .cart-item-name {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .cart-price {
+        color: #d00000;
+    }
+
+    .cart-quantity-input {
+        width: 60px;
+        text-align: center;
+        padding: 5px;
+    }
+
+    .cart-remove-link {
+        color: #d00000;
+        text-decoration: none;
+    }
+
+        .cart-remove-link:hover {
+            text-decoration: underline;
+        }
+
+    .cart-summary {
+        margin-top: 20px;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 5px;
+        float: right;
+        min-width: 300px;
+    }
+
+        .cart-summary h3 {
+            margin-top: 0;
+        }
+
+    .summary-line {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .total-line {
+        font-weight: bold;
+        font-size: 20px;
+        color: #d00000;
+        border-top: 1px solid #ddd;
+        padding-top: 10px;
+    }
+
+    .cart-actions {
+        margin-top: 20px;
+        clear: both;
+    }
+
+    /* CSS cho các nút */
+    .btn-update-cart {
+        background-color: #ffc107;
+        color: black;
+        padding: 10px 15px;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-checkout {
+        background-color: #28a745;
+        color: white;
+        padding: 12px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        margin-left: 10px;
+    }
+
+    .btn-continue {
+        color: #007bff;
+        text-decoration: none;
+        margin-right: 20px;
+    }
+</style>
+
+<div class="cart-container">
+    <h2>Giỏ hàng của bạn</h2>
+
+    @if (Model.Any())
+    {
+        using (Html.BeginForm("UpdateCart", "GioHang", FormMethod.Post))
+        {
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Hình ảnh</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                        <th>Tùy chọn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="cart-item-name">@item.sTenSP</span></td>
+                            <td><img src="@Url.Content("~/images/" + item.sHinhAnh)" alt="@item.sTenSP" /></td>
+                            <td><span class="cart-price">@String.Format("{0:N0}", item.dDonGia) USD</span></td>
+                            <td>
+                                <input type="number" min="1" class="cart-quantity-input" name="arrSoLuong" value="@item.iSoLuong" />
+
+                                <input type="hidden" name="arrMaSP" value="@item.iMaSP" />
+                            </td>
+                            <td><span class="cart-price">@String.Format("{0:N0}", item.dThanhTien) USD</span></td>
+                            <td>
+                                @Html.ActionLink("Xóa", "RemoveFromCart", new { id = item.iMaSP }, new { @class = "cart-remove-link" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <h3>Tổng kết đơn hàng</h3>
+                <div class="summary-line">
+                    <span>Tổng số lượng:</span>
+                    <span>@ViewBag.TongSoLuong sản phẩm</span>
+                </div>
+                <div class="summary-line total-line">
+                    <span>TỔNG CỘNG:</span>
+                    <span>@String.Format("{0:N0}", ViewBag.TongThanhTien) USD</span>
+                </div>
+            </div>
+
+            <div class="cart-actions">
+                <a href="@Url.Action("Index", "TrangChu")" class="btn-continue">← Tiếp tục mua sắm</a>
+
+                <input type="submit" value="Cập nhật giỏ hàng" class="btn-update-cart"
+                       formmethod="post"
+                       formaction="@Url.Action("UpdateCart", "GioHang")" />
+
+                <a href="#" class="btn-checkout">Tiến hành thanh toán</a>
+            </div>
+        } // Kết thúc using (Html.BeginForm)
+    }
+    else
+    {
+        <p>Giỏ hàng của bạn đang trống.</p>
+        <a href="@Url.Action("Index", "TrangChu")" class="btn-continue">← Quay lại mua sắm</a>
+    }
+</div>

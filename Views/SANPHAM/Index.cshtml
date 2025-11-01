@@ -1,0 +1,85 @@
+﻿@model IEnumerable<QUANLYBANHANG_MVC.tbSANPHAM>
+
+@{
+    ViewBag.Title = "Danh sách Sản phẩm";
+    Layout = null; // Đúng! Báo không dùng layout chung
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+
+    <div class="container mt-4">
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fa-solid fa-boxes-stacked me-2"></i>@ViewBag.Title
+                </h2>
+                @Html.ActionLink("Tạo sản phẩm mới", "Create", "SANPHAM", null, new { @class = "btn btn-primary" })
+            </div>
+            <div class="card-body">
+                @if (!Model.Any())
+                {
+                    <div class="alert alert-info text-center">
+                        <p class="mb-0">Chưa có sản phẩm nào. Hãy nhấn "Tạo sản phẩm mới" để bắt đầu!</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>@Html.DisplayNameFor(model => model.HINHANH)</th>
+                                    <th>@Html.DisplayNameFor(model => model.TENSANPHAM)</th>
+                                    <th>@Html.DisplayNameFor(model => model.DONGIA)</th>
+                                    <th class="text-center">@Html.DisplayNameFor(model => model.SOLUONG)</th>
+                                    <th>@Html.DisplayNameFor(model => model.tbDANHMUC.TENDANHMUC)</th>
+                                    <th class="text-end">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <img src="@Url.Content("~/images/" + item.HINHANH)"
+                                                 alt="@item.TENSANPHAM"
+                                                 class="img-thumbnail"
+                                                 style="width: 80px; height: 80px; object-fit: cover;"
+                                                 onerror="this.onerror=null; this.src='https://placehold.co/80x80/eee/ccc?text=Error';" />
+                                        </td>
+                                        <td class="fw-bold">@Html.DisplayFor(modelItem => item.TENSANPHAM)</td>
+                                        <td>
+                                            @(item.DONGIA.HasValue ? item.DONGIA.Value.ToString("N0") + " VNĐ" : "N/A")
+                                        </td>
+                                        <td class="text-center">@Html.DisplayFor(modelItem => item.SOLUONG)</td>
+                                        <td>@Html.DisplayFor(modelItem => item.tbDANHMUC.TENDANHMUC)</td>
+                                        <td class="text-end">
+                                            @Html.ActionLink("Sửa", "Edit", new { id = item.MASANPHAM }, new { @class = "btn btn-sm btn-outline-primary", title = "Chỉnh sửa" })
+                                            @Html.ActionLink("Chi Tiết", "Details", new { id = item.MASANPHAM }, new { @class = "btn btn-sm btn-outline-info", title = "Chi tiết" })
+                                            @Html.ActionLink("Xóa", "Delete", new { id = item.MASANPHAM }, new { @class = "btn btn-sm btn-outline-danger", title = "Xóa" })
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

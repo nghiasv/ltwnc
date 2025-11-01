@@ -1,0 +1,49 @@
+﻿@model QUANLYBANHANG_MVC.tbDANHMUC
+
+@{
+    ViewBag.Title = "Chi tiết Danh mục";
+}
+
+<!-- Sử dụng card của Bootstrap để bao bọc nội dung -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-light">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Tiêu đề trang -->
+            <h2 class="mb-0">
+                <i class="fas fa-info-circle me-2"></i>@ViewBag.Title
+            </h2>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Thay thế dl-horizontal bằng một layout rõ ràng hơn -->
+        <div>
+            <div class="row mb-3">
+                <strong class="col-sm-3 col-form-label">@Html.DisplayNameFor(model => model.TENDANHMUC)</strong>
+                <div class="col-sm-9">
+                    <p class="form-control-plaintext">@Html.DisplayFor(model => model.TENDANHMUC)</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <strong class="col-sm-3 col-form-label">@Html.DisplayNameFor(model => model.DANHMUCCHA)</strong>
+                <div class="col-sm-9">
+                    <p class="form-control-plaintext">@Html.DisplayFor(model => model.DANHMUCCHA)</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <strong class="col-sm-3 col-form-label">@Html.DisplayNameFor(model => model.MOTA)</strong>
+                <div class="col-sm-9">
+                    <p class="form-control-plaintext">
+                        @(string.IsNullOrEmpty(Model.MOTA) ? "(Không có mô tả)" : Model.MOTA)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer text-end">
+        <!-- Đổi các link thành button cho trực quan -->
+        @Html.ActionLink("Sửa", "Edit", new { id = Model.MADANHMUC }, new { @class = "btn btn-secondary" })
+        @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-primary" })
+    </div>
+</div>

@@ -1,0 +1,78 @@
+﻿@model QUANLYBANHANG_MVC.tbSANPHAM
+
+@{
+    ViewBag.Title = "Chi tiết Sản phẩm";
+    Layout = null; // THÊM DÒNG NÀY: Bắt buộc nó không dùng layout
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fa-solid fa-info-circle me-2"></i>@ViewBag.Title
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-5 text-center">
+                        <img src="@Url.Content("~/images/" + Model.HINHANH)"
+                             alt="@Model.TENSANPHAM"
+                             class="img-fluid rounded border"
+                             style="max-height: 400px; object-fit: contain;"
+                             onerror="this.onerror=null; this.src='https://placehold.co/400x400/eee/ccc?text=Image+Not+Found';" />
+                    </div>
+
+                    <div class="col-md-7">
+                        <h3 class="mb-3">@Html.DisplayFor(model => model.TENSANPHAM)</h3>
+
+                        <div class="mb-3">
+                            <strong class="text-muted">@Html.DisplayNameFor(model => model.tbDANHMUC.TENDANHMUC):</strong>
+                            <span class="badge bg-secondary fs-6">@Html.DisplayFor(model => model.tbDANHMUC.TENDANHMUC)</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-muted">@Html.DisplayNameFor(model => model.SOLUONG) còn lại:</strong>
+                            <span class="fs-5">@Html.DisplayFor(model => model.SOLUONG)</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <strong class="text-muted">@Html.DisplayNameFor(model => model.DONGIA):</strong>
+                            <h4 class="text-danger fw-bold">
+                                @(Model.DONGIA.HasValue ? Model.DONGIA.Value.ToString("N0") + " VNĐ" : "Chưa có giá")
+                            </h4>
+                        </div>
+
+                        <hr>
+
+                        <p class="mt-3">
+                            <strong class="text-muted d-block mb-1">@Html.DisplayNameFor(model => model.MOTA):</strong>
+                            @Html.Raw(Model.MOTA != null ? Model.MOTA.Replace("\n", "<br/>") : "<i>(Không có mô tả)</i>")
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                @Html.ActionLink("Chỉnh sửa", "Edit", new { id = Model.MASANPHAM }, new { @class = "btn btn-primary" })
+                @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-secondary" })
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

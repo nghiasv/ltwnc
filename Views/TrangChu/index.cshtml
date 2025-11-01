@@ -1,0 +1,43 @@
+﻿@model IEnumerable<QUANLYBANHANG_MVC.tbSANPHAM>
+@{
+    ViewBag.Title = "Home Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    // Dòng Layout = ... này thực ra có thể không cần
+    // nếu bạn đã khai báo nó trong file /Views/_ViewStart.cshtml
+}
+
+@* Lặp qua Model được truyền từ Controller *@
+@foreach (var item in Model)
+{
+    <div class="prod_box">
+        <div class="top_prod_box"></div>
+        <div class="center_prod_box">
+            <div class="product_title">
+                @Html.ActionLink(item.TENSANPHAM, "Details", new { id = item.MASANPHAM })
+            </div>
+            <div class="product_img">
+                <a href='#'>
+                    <img src="@Url.Content("~/images/" + item.HINHANH)" alt=""
+                         border="0" width="100px" height="100px" />
+                </a>
+            </div>
+            <div class="prod_price">
+                @* Bạn cũng nên lấy giá sản phẩm từ item thay vì để cứng *@
+                <span class="reduce">350$</span> <span class="price">@item.DONGIA</span>
+            </div>
+        </div>
+        <div class="bottom_prod_box"></div>
+        <div class="prod_details_tab">
+            <a href="@Url.Action("AddToCart", "GioHang", new { id = item.MASANPHAM })" title="Thêm vào giỏ hàng">
+                <img src="@Url.Content("~/images/cart.gif")" alt="" border="0" class="left_bt" />
+            </a>
+            <a href="#" title="header=[Specials] body=[&nbsp;] fade=[on]">
+                <img src="@Url.Content("~/images/favs.gif")" alt="" border="0" class="left_bt" />
+            </a>
+            <a href="#" title="header=[Gifts] body=[&nbsp;] fade=[on]">
+                <img src="@Url.Content("~/images/favorites.gif")" alt="" border="0" class="left_bt" />
+            </a>
+            <a href="details.html" class="prod_details">details</a>
+        </div>
+    </div>
+}

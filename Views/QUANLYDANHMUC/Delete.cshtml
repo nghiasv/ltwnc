@@ -1,0 +1,55 @@
+﻿@model QUANLYBANHANG_MVC.tbDANHMUC
+
+@{
+    ViewBag.Title = "Xác nhận Xóa";
+}
+
+<!-- Sử dụng card của Bootstrap để bao bọc nội dung -->
+<div class="card shadow-sm mt-4 border-danger">
+    <div class="card-header bg-danger text-white">
+        <h2 class="mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Title
+        </h2>
+    </div>
+    <div class="card-body">
+        <h4 class="card-title">Bạn có chắc chắn muốn xóa danh mục này không?</h4>
+        <p class="text-muted">Hành động này không thể hoàn tác. Vui lòng xem lại thông tin dưới đây trước khi xác nhận.</p>
+        <hr />
+
+        <!-- Hiển thị thông tin của mục sắp bị xóa -->
+        <div>
+            <div class="row mb-3">
+                <strong class="col-sm-3 col-form-label">@Html.DisplayNameFor(model => model.TENDANHMUC)</strong>
+                <div class="col-sm-9">
+                    <p class="form-control-plaintext">@Html.DisplayFor(model => model.TENDANHMUC)</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <strong class="col-sm-3 col-form-label">@Html.DisplayNameFor(model => model.DANHMUCCHA)</strong>
+                <div class="col-sm-9">
+                    <p class="form-control-plaintext">@Html.DisplayFor(model => model.DANHMUCCHA)</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <strong class="col-sm-3 col-form-label">@Html.DisplayNameFor(model => model.MOTA)</strong>
+                <div class="col-sm-9">
+                    <p class="form-control-plaintext">
+                        @(string.IsNullOrEmpty(Model.MOTA) ? "(Không có mô tả)" : Model.MOTA)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-light text-end">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <!-- Nút "Quay lại" và "Xóa" được tạo kiểu rõ ràng -->
+            @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-secondary" })
+            <input type="submit" value="Xóa" class="btn btn-danger" />
+        }
+    </div>
+</div>
