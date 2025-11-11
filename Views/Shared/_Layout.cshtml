@@ -59,9 +59,32 @@
                         <li class="divider"></li>
                         <li><a href="#" class="nav3">Specials</a></li>
                         <li class="divider"></li>
-                        <li><a href="pageLOGIN.aspx" class="nav4">My account</a></li>
-                        <li class="divider"></li>
-                        <li><a href="#" class="nav4">Sign Up</a></li>
+
+                        @if (Session["User"] == null)
+                        {
+                            // 1. CHƯA ĐĂNG NHẬP
+                            <li><a href="@Url.Action("Login", "Account")" class="nav4">My account</a></li>
+                            <li class="divider"></li>
+                            <li><a href="@Url.Action("DangKy", "Account")" class="nav4">Sign Up</a></li>
+                        }
+                        else
+                        {
+                            // 2. ĐÃ ĐĂNG NHẬP
+                            if (Session["Role"] != null && Session["Role"].ToString().Trim().ToUpper() == "ADMIN")
+                            {
+                                // 2a. NẾU LÀ ADMIN
+                                <li><a href="@Url.Action("Index", "Admin")" class="nav4">Admin Panel</a></li>
+                                <li class="divider"></li>
+                                <li><a href="@Url.Action("Logout", "Account")" class="nav4">Logout</a></li>
+                            }
+                            else
+                            {
+                                // 2b. NẾU LÀ KHÁCH HÀNG
+                                <li><a href="@Url.Action("LichSuDonHang", "Account")" class="nav4">Lịch sử đơn hàng</a></li>
+                                <li class="divider"></li>
+                                <li><a href="@Url.Action("Logout", "Account")" class="nav4">Logout</a></li>
+                            }
+                        }
                         <li class="divider"></li>
                         <li><a href="#" class="nav5">Shipping</a></li>
                         <li class="divider"></li>
@@ -79,95 +102,93 @@
                 </div>
                 <div class="crumb_navigation"> Navigation: <span class="current">Home</span> </div>
                 <div class="left_content">
-                  
-                            <div class="title_box">Categories</div>
-                            <ul class="left_menu">
-                                @foreach (var item in new dbQUANLYBANHANGEntities().tbDANHMUC)
-                                {
-                                    <li class="odd">
-                                        <a href="#"> @Html.DisplayFor(modelItem => item.TENDANHMUC)</a>
-                                    </li>
-                                }
-                            </ul>
-                            
 
-                            <div class="title_box">Special Products</div>
-                            <div class="border_box">
-                                <div class="product_title"><a href="details.html">Motorola 156 MX-VL</a></div>
-                                <div class="product_img">
-                                    <a href="details.html">
-                                        <img src="@Url.Content("~/images/laptop.png")" alt="" border="0" />
-                                    </a>
-                                </div>
-                                <div class="prod_price"><span class="reduce">350$</span> <span class="price">270$</span></div>
-                            </div>
-                            <div class="title_box">Newsletter</div>
-                            <div class="border_box">
-                                <input type="text" name="newsletter" class="newsletter_input" value="your email" />
-                                <a href="#" class="join">join</a>
-                            </div>
-                            <div class="banner_adds">
-                                <a href="#"><img src="@Url.Content("~/images/bann2.jpg")" alt="" border="0" /></a>
-                            </div>
+                    <div class="title_box">Categories</div>
+                    <ul class="left_menu">
+                        @foreach (var item in new QUANLYBANHANG_MVC.dbQUANLYBANHANGEntities().tbDANHMUC)
+                        {
+                            <li class="odd">
+                                <a href="#"> @Html.DisplayFor(modelItem => item.TENDANHMUC)</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="title_box">Special Products</div>
+                    <div class="border_box">
+                        <div class="product_title"><a href="details.html">Motorola 156 MX-VL</a></div>
+                        <div class="product_img">
+                            <a href="details.html">
+                                <img src="@Url.Content("~/images/laptop.png")" alt="" border="0" />
+                            </a>
                         </div>
-                        <div class="center_content">
-                            @RenderBody()
-                        </div>
-                        <div class="right_content">
-                            <div class="shopping_cart">
-                                <div class="shopping_cart">
-                                    @* Tự động gọi Action "CartPartial" trong "CartController" *@
-                                    @{ Html.RenderAction("CartPartial", "GioHang"); }
-                                </div>
-                            </div>
-                            <div class="title_box">What’s new</div>
-                            <div class="border_box">
-                                <div class="product_title"><a href="details.html">Motorola 156 MX-VL</a></div>
-                                <div class="product_img">
-                                    <a href="details.html">
-                                        <img src="@Url.Content("~/images/p2.gif")" alt="" border="0" />
-                                    </a>
-                                </div>
-                                <div class="prod_price"><span class="reduce">350$</span> <span class="price">270$</span></div>
-                            </div>
-                            <div class="title_box">Manufacturers</div>
-                            <ul class="left_menu">
-                                <li class="odd"><a href="#">Sony</a></li>
-                                <li class="even"><a href="#">Samsung</a></li>
-                                <li class="odd"><a href="#">Daewoo</a></li>
-                                <li class="even"><a href="#">LG</a></li>
-                                <li class="odd"><a href="#">Fujitsu Siemens</a></li>
-                                <li class="even"><a href="#">Motorola</a></li>
-                                <li class="odd"><a href="#">Phillips</a></li>
-                                <li class="even"><a href="#">Beko</a></li>
-                            </ul>
-                            <div class="banner_adds">
-                                <a href="#"><img src="@Url.Content("~/images/bann1.jpg")" alt="" border="0" /></a>
-                            </div>
-                        </div>
+                        <div class="prod_price"><span class="reduce">350$</span> <span class="price">270$</span></div>
                     </div>
-                    <div class="footer">
-                        <div class="left_footer">
-                            <img src="@Url.Content("~/images/footer_logo.png")" alt="" width="170" height="49" />
-                        </div>
-                        <div class="center_footer">
-                            Template name. All Rights Reserved 2008<br />
-                            <a href="http://csscreme.com">
-                                <img src="@Url.Content("~/images/csscreme.jpg")" alt="csscreme" border="0" />
-                            </a><br />
-                            <img src="@Url.Content("~/images/payment.gif")" alt="" />
-                        </div>
-                        <div class="right_footer">
-                            <a href="#">home</a> <a href="#">about</a> <a href="#">sitemap</a> <a href="#">rss</a> <a href="contact.html">contact us</a>
-                        </div>
+                    <div class="title_box">Newsletter</div>
+                    <div class="border_box">
+                        <input type="text" name="newsletter" class="newsletter_input" value="your email" />
+                        <a href="#" class="join">join</a>
+                    </div>
+                    <div class="banner_adds">
+                        <a href="#"><img src="@Url.Content("~/images/bann2.jpg")" alt="" border="0" /></a>
                     </div>
                 </div>
-            </form>
+                <div class="center_content">
+                    @RenderBody()
+                </div>
+                <div class="right_content">
+                    <div class="shopping_cart">
+                        <div class="shopping_cart">
+                            @{ Html.RenderAction("CartPartial", "GioHang"); }
+                        </div>
+                    </div>
+                    <div class="title_box">What’s new</div>
+                    <div class="border_box">
+                        <div class="product_title"><a href="details.html">Motorola 156 MX-VL</a></div>
+                        <div class="product_img">
+                            <a href="details.html">
+                                <img src="@Url.Content("~/images/p2.gif")" alt="" border="0" />
+                            </a>
+                        </div>
+                        <div class="prod_price"><span class="reduce">350$</span> <span class="price">270$</span></div>
+                    </div>
+                    <div class="title_box">Manufacturers</div>
+                    <ul class="left_menu">
+                        <li class="odd"><a href="#">Sony</a></li>
+                        <li class="even"><a href="#">Samsung</a></li>
+                        <li class="odd"><a href="#">Daewoo</a></li>
+                        <li class="even"><a href="#">LG</a></li>
+                        <li class="odd"><a href="#">Fujitsu Siemens</a></li>
+                        <li class="even"><a href="#">Motorola</a></li>
+                        <li class="odd"><a href="#">Phillips</a></li>
+                        <li class="even"><a href="#">Beko</a></li>
+                    </ul>
+                    <div class="banner_adds">
+                        <a href="#"><img src="@Url.Content("~/images/bann1.jpg")" alt="" border="0" /></a>
+                    </div>
+                </div>
+                <div class="footer">
+                    <div class="left_footer">
+                        <img src="@Url.Content("~/images/footer_logo.png")" alt="" width="170" height="49" />
+                    </div>
+                    <div class="center_footer">
+                        Template name. All Rights Reserved 2008<br />
+                        <a href="http://csscreme.com">
+                            <img src="@Url.Content("~/images/csscreme.jpg")" alt="csscreme" border="0" />
+                        </a><br />
+                        <img src="@Url.Content("~/images/payment.gif")" alt="" />
+                    </div>
+                    <div class="right_footer">
+                        <a href="#">home</a> <a href="#">about</a> <a href="#">sitemap</a> <a href="#">rss</a> <a href="contact.html">contact us</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
 
 
 
-            @Scripts.Render("~/bundles/jquery")
-            @Scripts.Render("~/bundles/bootstrap")
-            @RenderSection("scripts", required: false)
-        </body>
-        </html>
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

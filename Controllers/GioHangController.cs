@@ -4,121 +4,85 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using System.Data.Entity;
+using System.Data.Entity.Validation;
 
 namespace QUANLYBANHANG_MVC.Controllers
 {
     public class GioHangController : Controller
     {
-        private const string CartSession = "CartSession";
-
-        // === CÁC HÀM XỬ LÝ CHÍNH ===
-
-        // 1. Trang hiển thị giỏ hàng (GET)
+        private dbQUANLYBANHANGEntities db = new dbQUANLYBANHANGEntities();
         public ActionResult Index()
         {
-            List<GioHangItem> lstGioHang = LayGioHang();
+            tbKHANHHANG kh = Session["User"] as tbKHANHHANG;
 
-            // Tính tổng số lượng và tổng thành tiền
-            ViewBag.TongSoLuong = TongSoLuong();
-            ViewBag.TongThanhTien = TongThanhTien();
+            if (kh == null)
+            {
+                TempData["Message"] = "Vui lòng đăng nhập để xem giỏ hàng";
+                return RedirectToAction("Login", "Account");
+            }
+
+            List<GioHangItem> lstGioHang = LayGioHang(kh.MAKHACHHANG);
+            ViewBag.TongSoLuong = TongSoLuong(lstGioHang);
+            ViewBag.TongThanhTien = TongThanhTien(lstGioHang);
 
             return View(lstGioHang);
         }
-
-        // 2. Action thêm sản phẩm vào giỏ (GET)
-        // Dùng [HttpGet] để link đơn giản từ <a>
         [HttpGet]
         public ActionResult AddToCart(int id, int quantity = 1)
         {
-            // Lấy giỏ hàng hiện tại từ Session
-            List<GioHangItem> lstGioHang = LayGioHang();
-
-            // Kiểm tra xem sản phẩm đã có trong giỏ chưa
-            GioHangItem item = lstGioHang.Find(p => p.iMaSP == id);
+            tbKHANHHANG kh = Session["User"] as tbKHANHHANG;
+            if (kh == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            tbGIOHANG item = db.tbGIOHANG.SingleOrDefault(g => g.MaKhachHang == kh.MAKHACHHANG && g.MaSanPham == id);
 
             if (item == null)
             {
-                // Nếu chưa có, tạo mới đối tượng GioHangItem
-                item = new GioHangItem(id, quantity);
-                lstGioHang.Add(item); // Thêm vào danh sách
+                item = new tbGIOHANG
+                {
+                    MaKhachHang = kh.MAKHACHHANG,
+                    MaSanPham = id,
+                    SoLuong = quantity,
+                    NgayTao = DateTime.Now
+                };
+                db.tbGIOHANG.Add(item);
             }
             else
             {
-                // Nếu đã có, chỉ tăng số lượng
-                item.iSoLuong += quantity;
+                item.SoLuong += quantity;
             }
-
-            // Lưu lại Session
-            Session[CartSession] = lstGioHang;
-
-            // Chuyển hướng người dùng về trang Giỏ hàng
+            db.SaveChanges();
             return RedirectToAction("Index");
-        }
-
-
-        // === CÁC HÀM PHỤ TRỢ ===
-
-        // 3. Hàm lấy danh sách giỏ hàng từ Session
-        private List<GioHangItem> LayGioHang()
-        {
-            List<GioHangItem> lstGioHang = Session[CartSession] as List<GioHangItem>;
-
-            // Nếu session giỏ hàng chưa tồn tại -> tạo mới
-            if (lstGioHang == null)
-            {
-                lstGioHang = new List<GioHangItem>();
-                Session[CartSession] = lstGioHang;
-            }
-            return lstGioHang;
-        }
-
-        // 4. Hàm tính tổng số lượng
-        private int TongSoLuong()
-        {
-            int iTongSoLuong = 0;
-            List<GioHangItem> lstGioHang = Session[CartSession] as List<GioHangItem>;
-            if (lstGioHang != null)
-            {
-                iTongSoLuong = lstGioHang.Sum(n => n.iSoLuong);
-            }
-            return iTongSoLuong;
-        }
-
-        // 5. Hàm tính tổng thành tiền
-        private double TongThanhTien()
-        {
-            double dTongThanhTien = 0;
-            List<GioHangItem> lstGioHang = Session[CartSession] as List<GioHangItem>;
-            if (lstGioHang != null)
-            {
-                dTongThanhTien = lstGioHang.Sum(n => n.dThanhTien);
-            }
-            return dTongThanhTien;
-        }
-        [ChildActionOnly]
-        public ActionResult CartPartial()
-        {
-            ViewBag.TotalItems = TongSoLuong();
-            ViewBag.TotalPrice = TongThanhTien();
-            return PartialView("_CartPartial");
         }
         [HttpGet]
         public ActionResult RemoveFromCart(int id)
         {
-            List<GioHangItem> lstGioHang = LayGioHang();
-            GioHangItem item = lstGioHang.Find(p => p.iMaSP == id);
+            tbKHANHHANG kh = Session["User"] as tbKHANHHANG;
+            if (kh == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            tbGIOHANG item = db.tbGIOHANG.SingleOrDefault(g => g.MaKhachHang == kh.MAKHACHHANG && g.MaSanPham == id);
 
             if (item != null)
             {
-                lstGioHang.Remove(item);
-                Session[CartSession] = lstGioHang;
+                db.tbGIOHANG.Remove(item);
+                db.SaveChanges();
             }
             return RedirectToAction("Index");
         }
         [HttpPost]
         public ActionResult UpdateCart(int[] arrMaSP, int[] arrSoLuong)
         {
-            List<GioHangItem> lstGioHang = LayGioHang();
+            tbKHANHHANG kh = Session["User"] as tbKHANHHANG;
+            if (kh == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             if (arrMaSP != null && arrSoLuong != null && arrMaSP.Length == arrSoLuong.Length)
             {
                 for (int i = 0; i < arrMaSP.Length; i++)
@@ -129,15 +93,137 @@ namespace QUANLYBANHANG_MVC.Controllers
                     {
                         soLuongMoi = 1;
                     }
-                    GioHangItem item = lstGioHang.Find(p => p.iMaSP == maSP);
+
+                    tbGIOHANG item = db.tbGIOHANG.SingleOrDefault(g => g.MaKhachHang == kh.MAKHACHHANG && g.MaSanPham == maSP);
+
                     if (item != null)
                     {
-                        item.iSoLuong = soLuongMoi; 
+                        item.SoLuong = soLuongMoi;
                     }
                 }
-                Session[CartSession] = lstGioHang;
+                db.SaveChanges();
             }
             return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public ActionResult DatHang()
+        {
+            tbKHANHHANG kh = Session["User"] as tbKHANHHANG;
+            if (kh == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            List<GioHangItem> lstGioHang = LayGioHang(kh.MAKHACHHANG);
+
+            if (!lstGioHang.Any())
+            {
+                return RedirectToAction("Index");
+            }
+
+            try
+            {
+                tbHOADON hd = new tbHOADON();
+                hd.MAKHACHHANG = kh.MAKHACHHANG;
+                hd.NGAY = DateTime.Now;
+                hd.TONGTIEN = (decimal)TongThanhTien(lstGioHang);
+                hd.TrangThai = "Mới";
+                db.tbHOADON.Add(hd);
+                db.SaveChanges();
+                foreach (var item in lstGioHang)
+                {
+                    tbCHITIETHOADON cthd = new tbCHITIETHOADON();
+                    cthd.MAHOADON = hd.MAHOADON;
+                    cthd.MASANPHAM = item.iMaSP;
+                    cthd.SOLUONG = item.iSoLuong;
+                    cthd.DONGIA = (decimal)item.dDonGia;
+                    db.tbCHITIETHOADON.Add(cthd);
+                }
+                db.SaveChanges();
+                var cartItems = db.tbGIOHANG.Where(g => g.MaKhachHang == kh.MAKHACHHANG);
+                db.tbGIOHANG.RemoveRange(cartItems);
+                db.SaveChanges();
+                return RedirectToAction("DatHangThanhCong");
+            }
+            catch (DbEntityValidationException ex)
+            {
+                string errorMessage = "Lỗi Validation: ";
+                foreach (var validationErrors in ex.EntityValidationErrors)
+                {
+                    foreach (var validationError in validationErrors.ValidationErrors)
+                    {
+                        errorMessage += $"Thuộc tính: {validationError.PropertyName}, Lỗi: {validationError.ErrorMessage}; ";
+                    }
+                }
+                TempData["Error"] = errorMessage;
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                Exception rootException = ex;
+                while (rootException.InnerException != null)
+                {
+                    rootException = rootException.InnerException;
+                }
+                TempData["Error"] = "LỖI GỐC: " + rootException.Message;
+                return RedirectToAction("Index");
+            }
+        }
+        public ActionResult DatHangThanhCong()
+        {
+            return View();
+        }
+        private List<GioHangItem> LayGioHang(decimal MaKhachHang)
+        {
+            List<GioHangItem> lstGioHangView = new List<GioHangItem>();
+            List<tbGIOHANG> lstGioHangDB = db.tbGIOHANG.Where(g => g.MaKhachHang == MaKhachHang).ToList();
+            foreach (var item in lstGioHangDB)
+            {
+                lstGioHangView.Add(new GioHangItem(item.MaSanPham, item.SoLuong));
+            }
+            return lstGioHangView;
+        }
+        private int TongSoLuong(List<GioHangItem> lstGioHang)
+        {
+            if (lstGioHang == null || !lstGioHang.Any())
+            {
+                return 0;
+            }
+            return lstGioHang.Sum(n => n.iSoLuong);
+        }
+        private double TongThanhTien(List<GioHangItem> lstGioHang)
+        {
+            if (lstGioHang == null || !lstGioHang.Any())
+            {
+                return 0;
+            }
+            return lstGioHang.Sum(n => n.dThanhTien);
+        }
+        [ChildActionOnly]
+        public ActionResult CartPartial()
+        {
+            tbKHANHHANG kh = Session["User"] as tbKHANHHANG;
+            if (kh != null)
+            {
+                List<GioHangItem> lstGioHang = LayGioHang(kh.MAKHACHHANG);
+                ViewBag.TotalItems = TongSoLuong(lstGioHang);
+                ViewBag.TotalPrice = TongThanhTien(lstGioHang);
+            }
+            else
+            {
+                ViewBag.TotalItems = 0;
+                ViewBag.TotalPrice = 0;
+            }
+            return PartialView("_CartPartial");
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

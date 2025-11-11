@@ -105,6 +105,16 @@
     <Property Name="CURRENT_EMAIL" Type="nvarchar" MaxLength="100" />
     <Property Name="PERSON_IMAGE" Type="nvarchar" MaxLength="50" />
   </EntityType>
+  <EntityType Name="sysdiagrams">
+    <Key>
+      <PropertyRef Name="diagram_id" />
+    </Key>
+    <Property Name="name" Type="nvarchar" MaxLength="128" Nullable="false" />
+    <Property Name="principal_id" Type="int" Nullable="false" />
+    <Property Name="diagram_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="version" Type="int" />
+    <Property Name="definition" Type="varbinary(max)" />
+  </EntityType>
   <EntityType Name="tbCHITIETHOADON">
     <Key>
       <PropertyRef Name="MACHITIET" />
@@ -124,14 +134,25 @@
     <Property Name="DANHMUCCHA" Type="int" />
     <Property Name="MOTA" Type="nvarchar" MaxLength="200" />
   </EntityType>
+  <EntityType Name="tbGIOHANG">
+    <Key>
+      <PropertyRef Name="MaGioHang" />
+    </Key>
+    <Property Name="MaGioHang" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="MaKhachHang" Type="numeric" Precision="18" Scale="0" Nullable="false" />
+    <Property Name="MaSanPham" Type="int" Nullable="false" />
+    <Property Name="SoLuong" Type="int" Nullable="false" />
+    <Property Name="NgayTao" Type="datetime" />
+  </EntityType>
   <EntityType Name="tbHOADON">
     <Key>
       <PropertyRef Name="MAHOADON" />
     </Key>
-    <Property Name="MAHOADON" Type="int" Nullable="false" />
+    <Property Name="MAHOADON" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
     <Property Name="MAKHACHHANG" Type="numeric" Precision="18" Scale="0" />
     <Property Name="NGAY" Type="datetime" />
     <Property Name="TONGTIEN" Type="numeric" Precision="18" Scale="0" />
+    <Property Name="TrangThai" Type="nvarchar" MaxLength="50" Nullable="false" />
   </EntityType>
   <EntityType Name="tbKHANHHANG">
     <Key>
@@ -191,6 +212,30 @@
       </Principal>
       <Dependent Role="APPLICATIONS_MENU_FORM_RELATIONS">
         <PropertyRef Name="ID_MENU_FORM" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHang_KhachHang">
+    <End Role="tbKHANHHANG" Type="Self.tbKHANHHANG" Multiplicity="1" />
+    <End Role="tbGIOHANG" Type="Self.tbGIOHANG" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbKHANHHANG">
+        <PropertyRef Name="MAKHACHHANG" />
+      </Principal>
+      <Dependent Role="tbGIOHANG">
+        <PropertyRef Name="MaKhachHang" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHang_SanPham">
+    <End Role="tbSANPHAM" Type="Self.tbSANPHAM" Multiplicity="1" />
+    <End Role="tbGIOHANG" Type="Self.tbGIOHANG" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbSANPHAM">
+        <PropertyRef Name="MASANPHAM" />
+      </Principal>
+      <Dependent Role="tbGIOHANG">
+        <PropertyRef Name="MaSanPham" />
       </Dependent>
     </ReferentialConstraint>
   </Association>
@@ -332,6 +377,7 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Function Name="fn_diagramobjects" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="int" />
   <Function Name="psDeleteRecordSANPHAM" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
     <Parameter Name="MASANPHAM" Type="nvarchar" Mode="In" />
   </Function>
@@ -362,6 +408,36 @@
     <Parameter Name="MOTA" Type="nvarchar(max)" Mode="In" />
     <Parameter Name="MADANHMUC" Type="int" Mode="In" />
   </Function>
+  <Function Name="sp_alterdiagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+    <Parameter Name="version" Type="int" Mode="In" />
+    <Parameter Name="definition" Type="varbinary(max)" Mode="In" />
+  </Function>
+  <Function Name="sp_creatediagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+    <Parameter Name="version" Type="int" Mode="In" />
+    <Parameter Name="definition" Type="varbinary(max)" Mode="In" />
+  </Function>
+  <Function Name="sp_dropdiagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+  </Function>
+  <Function Name="sp_helpdiagramdefinition" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+  </Function>
+  <Function Name="sp_helpdiagrams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+  </Function>
+  <Function Name="sp_renamediagram" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="diagramname" Type="nvarchar" Mode="In" />
+    <Parameter Name="owner_id" Type="int" Mode="In" />
+    <Parameter Name="new_diagramname" Type="nvarchar" Mode="In" />
+  </Function>
+  <Function Name="sp_upgraddiagrams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
   <EntityContainer Name="dbQUANLYBANHANGModelStoreContainer">
     <EntitySet Name="APPLICATIONS" EntityType="Self.APPLICATIONS" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="APPLICATIONS_MENU_FORM_RELATIONS" EntityType="Self.APPLICATIONS_MENU_FORM_RELATIONS" Schema="dbo" store:Type="Tables" />
@@ -373,8 +449,10 @@
     <EntitySet Name="MENU_FORM" EntityType="Self.MENU_FORM" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="PARTY" EntityType="Self.PARTY" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="PERSON" EntityType="Self.PERSON" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="tbCHITIETHOADON" EntityType="Self.tbCHITIETHOADON" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="tbDANHMUC" EntityType="Self.tbDANHMUC" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tbGIOHANG" EntityType="Self.tbGIOHANG" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="tbHOADON" EntityType="Self.tbHOADON" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="tbKHANHHANG" EntityType="Self.tbKHANHHANG" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="tbSANPHAM" EntityType="Self.tbSANPHAM" Schema="dbo" store:Type="Tables" />
@@ -389,6 +467,14 @@
     <AssociationSet Name="FK_APPLICATIONS_MENU_FORM_RELATIONS_MENU_FORM" Association="Self.FK_APPLICATIONS_MENU_FORM_RELATIONS_MENU_FORM">
       <End Role="MENU_FORM" EntitySet="MENU_FORM" />
       <End Role="APPLICATIONS_MENU_FORM_RELATIONS" EntitySet="APPLICATIONS_MENU_FORM_RELATIONS" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHang_KhachHang" Association="Self.FK_GioHang_KhachHang">
+      <End Role="tbKHANHHANG" EntitySet="tbKHANHHANG" />
+      <End Role="tbGIOHANG" EntitySet="tbGIOHANG" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHang_SanPham" Association="Self.FK_GioHang_SanPham">
+      <End Role="tbSANPHAM" EntitySet="tbSANPHAM" />
+      <End Role="tbGIOHANG" EntitySet="tbGIOHANG" />
     </AssociationSet>
     <AssociationSet Name="FK_GROUP_RELATIONSHIP_MENU_FORM_GROUP_USER_RELATIONSHIP_USER" Association="Self.FK_GROUP_RELATIONSHIP_MENU_FORM_GROUP_USER_RELATIONSHIP_USER">
       <End Role="GROUP_USER_RELATIONSHIP_USER" EntitySet="GROUP_USER_RELATIONSHIP_USER" />

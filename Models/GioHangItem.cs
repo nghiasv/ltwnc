@@ -7,7 +7,10 @@ namespace QUANLYBANHANG_MVC.Models
 {
     public class GioHangItem
     {
+        // Phải có dòng này để kết nối CSDL
         dbQUANLYBANHANGEntities db = new dbQUANLYBANHANGEntities();
+
+        // Tên thuộc tính phải khớp với file View (Index.cshtml)
         public int iMaSP { get; set; }
         public string sTenSP { get; set; }
         public string sHinhAnh { get; set; }
@@ -17,6 +20,8 @@ namespace QUANLYBANHANG_MVC.Models
         {
             get { return iSoLuong * dDonGia; }
         }
+
+        // PHẢI có hàm khởi tạo này để Controller (GioHangController) gọi
         public GioHangItem(int MaSP, int SoLuong = 1)
         {
             // Lấy sản phẩm từ database

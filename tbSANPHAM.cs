@@ -18,6 +18,7 @@ namespace QUANLYBANHANG_MVC
         public tbSANPHAM()
         {
             this.tbCHITIETHOADON = new HashSet<tbCHITIETHOADON>();
+            this.tbGIOHANG = new HashSet<tbGIOHANG>();
         }
     
         public int MASANPHAM { get; set; }
@@ -31,5 +32,7 @@ namespace QUANLYBANHANG_MVC
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tbCHITIETHOADON> tbCHITIETHOADON { get; set; }
         public virtual tbDANHMUC tbDANHMUC { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tbGIOHANG> tbGIOHANG { get; set; }
     }
 }

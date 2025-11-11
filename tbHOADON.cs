@@ -24,6 +24,7 @@ namespace QUANLYBANHANG_MVC
         public Nullable<decimal> MAKHACHHANG { get; set; }
         public Nullable<System.DateTime> NGAY { get; set; }
         public Nullable<decimal> TONGTIEN { get; set; }
+        public string TrangThai { get; set; }
     
         public virtual PARTY PARTY { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

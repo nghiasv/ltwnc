@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.IO; // <-- THÊM DÒNG NÀY ĐỂ SỬ DỤNG Path
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Web;
@@ -18,6 +18,10 @@ namespace QUANLYBANHANG_MVC.Controllers
         // GET: SANPHAM
         public ActionResult Index()
         {
+            if (Session["User"] == null || Session["Role"].ToString().Trim().ToUpper() != "ADMIN")
+            {
+                return RedirectToAction("Login", "Account");
+            }
             var tbSANPHAM = db.tbSANPHAM.Include(t => t.tbDANHMUC);
             return View(tbSANPHAM.ToList());
         }

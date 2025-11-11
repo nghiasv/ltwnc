@@ -1,0 +1,131 @@
+﻿@{
+    // Kiểm tra đăng nhập ngay tại Layout
+    // Nếu chưa đăng nhập, đẩy về trang Login
+    if (Session["User"] == null || Session["Role"] == null || Session["Role"].ToString().Trim().ToUpper() != "ADMIN")
+    {
+        Response.Redirect(Url.Action("Login", "Account"));
+    }
+
+    // Lấy tên Controller hiện tại để làm "active" menu
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>@ViewBag.Title - Admin Dashboard</title>
+    <meta content='width=device-width, initial-scale=1.0, shrink-to-fit=no' name='viewport' />
+    <link rel="icon" href="@Url.Content("~/App_Data/assets/img/icon.ico")" type="image/x-icon" />
+
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/Content/atlantis.min.css")">
+
+    <link rel="stylesheet" href="@Url.Content("~/Content/fonts.min.css")">
+</head>
+<body>
+    <div class="wrapper">
+        <div class="main-header">
+
+            <div class="logo-header" data-background-color="blue">
+
+                <a href="@Url.Action("Index", "Admin")" class="logo"
+                   style="width: 100%; text-align: center; margin-left: 0; margin-right: 0; text-decoration: none;">
+
+                    <h2 class="text-white fw-bold"
+                        style="text-align: center; margin-bottom: 0; padding-bottom: 0; line-height: 60px;">
+                        Admin Page
+                    </h2>
+                </a>
+            </div>
+            <nav class="navbar navbar-header navbar-expand-lg" data-background-color="blue2" >
+                <div class="container-fluid">
+                    <ul class="navbar-nav topbar-nav ml-md-auto align-items-center">
+                        <li class="nav-item dropdown hidden-caret">
+                            <a class="dropdown-toggle profile-pic" data-toggle="dropdown" href="#" aria-expanded="false">
+                                <div class="avatar-sm " d-flex align-items-center justify-content-center>
+                                    <a href="@Url.Action("Login", "Account")">
+                                        <i class="fa-solid fa-arrow-right-from-bracket fa-lg text-white"></i>
+                                    </a>
+                                    
+                                </div>
+                            </a>
+                    </li>
+                </ul>
+        </div>
+        </nav>
+    </div>
+
+    <div class="sidebar sidebar-style-2">
+        <div class="sidebar-wrapper scrollbar scrollbar-inner">
+            <div class="sidebar-content">
+                <div class="user">
+                    <div class="avatar-sm float-left mr-2">
+                        <img src="@Url.Content("~/images/admin-icon-vector.jpg")" alt="..." class="avatar-img rounded-circle">
+                    </div>
+                    <div class="info">
+                        <a data-toggle="collapse" href="#collapseExample" aria-expanded="true">
+                            <span>
+                                @Session["Username"]
+                                <span class="user-level">@Session["Role"]</span>
+                            </span>
+                        </a>
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+                <ul class="nav nav-primary">
+                    <li class="nav-item @(currentController == "Admin" ? "active" : "")">
+                        <a href="@Url.Action("Index", "Admin")">
+                            <i class="fas fa-home"></i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+                    <li class="nav-item @(currentController == "SANPHAM" ? "active" : "")">
+                        <a href="@Url.Action("Index", "SANPHAM")">
+                            <i class="fas fa-layer-group"></i>
+                            <p>Quản lý Sản Phẩm</p>
+                        </a>
+                    </li>
+                    <li class="nav-item @(currentController == "QUANLYDANHMUC" ? "active" : "")">
+                        <a href="@Url.Action("Index", "QUANLYDANHMUC")">
+                            <i class="fa-solid fa-caret-down"></i>
+                            <p>Quản lý Danh Mục</p>
+                        </a>
+                    </li>
+                    <li class="nav-item @(currentController == "DonHang" ? "active" : "")">
+                        <a href="@Url.Action("Index", "DonHang")">
+                            <i class="fa-solid fa-receipt"></i>
+                            <p>Quản lý Hóa Đơn</p>
+                        </a>
+                    </li>
+                </ul>
+            </div>App_Data\assets\
+        </div>
+    </div>
+
+    <div class="main-panel">
+        <div class="content">
+            @RenderBody()
+        </div>
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="copyright ml-auto">
+                    Doan Kim Nghia - 22115053122232
+                </div>
+            </div>
+        </footer>
+    </div>
+    </div>
+    <script src="@Url.Content("~/App_Data/assets/js/core/jquery.3.2.1.min.js")"></script>
+    <script src="@Url.Content("~/App_Data/assets/js/core/popper.min.js")"></script>
+    <script src="@Url.Content("~/App_Data/assets/js/core/bootstrap.min.js")"></script>
+
+    <script src="@Url.Content("~/App_Data/assets/js/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js")"></script>
+    <script src="@Url.Content("~/App_Data/assets/js/plugin/jquery-ui-touch-punch/jquery.ui.touch-punch.min.js")"></script>
+
+    <script src="@Url.Content("~/App_Data/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js")"></script>
+
+    <script src="@Url.Content("~/App_Data/assets/js/atlantis.min.js")"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    @RenderSection("scripts", required: false)
+</body>
+</html>
