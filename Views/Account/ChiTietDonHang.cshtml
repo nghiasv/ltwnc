@@ -1,0 +1,62 @@
+﻿@model QUANLYBANHANG_MVC.tbHOADON
+
+@{
+    ViewBag.Title = "Chi tiết Đơn hàng #" + Model.MAHOADON;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    <link href="@Url.Content("~/Content/style.css")" rel="stylesheet" type="text/css" />
+    // Lấy danh sách chi tiết từ ViewBag (đã được gửi từ Controller)
+    var chiTietDonHang = ViewBag.ChiTietDonHang as List<QUANLYBANHANG_MVC.tbCHITIETHOADON>;
+}
+
+<div class="container" style="padding-top: 20px;">
+    <h2>@ViewBag.Title</h2>
+
+    <div>
+        <h4>Thông tin đơn hàng</h4>
+        <hr />
+        <dl class="dl-horizontal">
+            <dt>Mã Hóa Đơn:</dt>
+            <dd>#@Model.MAHOADON</dd>
+
+            <dt>Ngày Đặt:</dt>
+            <dd>@String.Format("{0:dd/MM/yyyy HH:mm}", Model.NGAY)</dd>
+
+            <dt>Trạng Thái:</dt>
+            <dd><strong style="color: #d00000;">@Model.TrangThai</strong></dd>
+
+            <dt>Tổng Tiền:</dt>
+            <dd style="color: red; font-weight: bold;">@String.Format("{0:N0}", Model.TONGTIEN) VNĐ</dd>
+        </dl>
+    </div>
+
+    <hr />
+
+    <h4>Chi tiết sản phẩm</h4>
+    @if (chiTietDonHang != null && chiTietDonHang.Any())
+    {
+        <table class="table">
+            <tr>
+                <th>Sản Phẩm</th>
+                <th>Số Lượng</th>
+                <th>Đơn Giá</th>
+                <th>Thành Tiền</th>
+            </tr>
+
+            @foreach (var item in chiTietDonHang)
+            {
+                <tr>
+                    <td>
+                        @(item.tbSANPHAM != null ? item.tbSANPHAM.TENSANPHAM : "Sản phẩm không tồn tại")
+                    </td>
+                    <td>@item.SOLUONG</td>
+                    <td>@String.Format("{0:N0}", item.DONGIA) VNĐ</td>
+                    <td>@String.Format("{0:N0}", (item.SOLUONG * item.DONGIA)) VNĐ</td>
+                </tr>
+            }
+        </table>
+    }
+
+    <p>
+        @Html.ActionLink("Quay lại Lịch sử đơn hàng", "LichSuDonHang")
+    </p>
+</div>

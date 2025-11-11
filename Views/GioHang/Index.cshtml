@@ -6,7 +6,7 @@
 }
 
 <style>
-    /* CSS đơn giản cho trang giỏ hàng */
+    /* (Giữ nguyên toàn bộ CSS của bạn từ file gốc) */
     .cart-container {
         font-family: Arial, sans-serif;
     }
@@ -91,7 +91,6 @@
         clear: both;
     }
 
-    /* CSS cho các nút */
     .btn-update-cart {
         background-color: #ffc107;
         color: black;
@@ -111,6 +110,8 @@
         border-radius: 5px;
         font-weight: bold;
         margin-left: 10px;
+        border: none; /* Thêm dòng này */
+        cursor: pointer; /* Thêm dòng này */
     }
 
     .btn-continue {
@@ -119,11 +120,17 @@
         margin-right: 20px;
     }
 </style>
-
+@if (TempData["Error"] != null)
+{
+    <div style="color: red; border: 1px solid red; padding: 10px; margin-bottom: 15px; background-color: #ffeaea; font-family: Arial, sans-serif;">
+        <strong>ĐÃ XẢY RA LỖI KHI ĐẶT HÀNG:</strong>
+        <p>@TempData["Error"]</p>
+    </div>
+}
 <div class="cart-container">
     <h2>Giỏ hàng của bạn</h2>
 
-    @if (Model.Any())
+    @if (Model != null && Model.Any())
     {
         using (Html.BeginForm("UpdateCart", "GioHang", FormMethod.Post))
         {
@@ -147,7 +154,6 @@
                             <td><span class="cart-price">@String.Format("{0:N0}", item.dDonGia) USD</span></td>
                             <td>
                                 <input type="number" min="1" class="cart-quantity-input" name="arrSoLuong" value="@item.iSoLuong" />
-
                                 <input type="hidden" name="arrMaSP" value="@item.iMaSP" />
                             </td>
                             <td><span class="cart-price">@String.Format("{0:N0}", item.dThanhTien) USD</span></td>
@@ -174,13 +180,16 @@
             <div class="cart-actions">
                 <a href="@Url.Action("Index", "TrangChu")" class="btn-continue">← Tiếp tục mua sắm</a>
 
-                <input type="submit" value="Cập nhật giỏ hàng" class="btn-update-cart"
-                       formmethod="post"
-                       formaction="@Url.Action("UpdateCart", "GioHang")" />
+                <input type="submit" value="Cập nhật giỏ hàng" class="btn-update-cart" />
 
-                <a href="#" class="btn-checkout">Tiến hành thanh toán</a>
+                <button type="submit" class="btn-checkout"
+                        formmethod="post"
+                        formaction="@Url.Action("DatHang", "GioHang")">
+                    Tiến hành thanh toán
+                </button>
             </div>
-        } // Kết thúc using (Html.BeginForm)
+
+        }
     }
     else
     {

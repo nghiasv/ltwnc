@@ -1,0 +1,182 @@
+﻿@model QUANLYBANHANG_MVC.tbKHANHHANG
+
+@{
+    ViewBag.Title = "Đăng ký tài khoản";
+    Layout = null; // Giữ nguyên Layout = null
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+
+    <style>
+        /* Reset cơ bản và Font chữ */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Container chính cho form (Thiết kế dạng Card) */
+        .register-container {
+            width: 100%;
+            max-width: 500px; /* Giới hạn chiều rộng tối đa */
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden; /* Đảm bảo bo góc hoạt động */
+        }
+
+        /* Tiêu đề form */
+        .register-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            padding: 25px 20px;
+            background-color: #fafafa;
+            border-bottom: 1px solid #eee;
+            margin: 0;
+        }
+
+        /* Phần thân form chứa các input */
+        .register-form-body {
+            padding: 30px;
+        }
+
+        /* Nhóm Form (Bao gồm Label và Input) */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: block; /* Label nằm trên input */
+                font-weight: 600;
+                color: #555;
+                margin-bottom: 8px;
+                font-size: 14px;
+            }
+
+        /* Style chung cho các Input */
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box; /* Quan trọng để padding không làm vỡ layout */
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #007bff;
+                box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2); /* Hiệu ứng focus */
+            }
+
+        /* Nút Đăng ký */
+        .register-button {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+            .register-button:hover {
+                background-color: #0056b3;
+            }
+
+        /* Style cho thông báo lỗi */
+        .text-danger {
+            color: #d00000;
+            font-size: 13px;
+            margin-top: 5px;
+            display: block; /* Hiển thị lỗi bên dưới input */
+        }
+
+        /* Style cho Validation Summary (Báo lỗi chung) */
+        .validation-summary-errors {
+            color: #721c24; /* Màu chữ tối */
+            background-color: #f8d7da; /* Nền hồng nhạt */
+            border: 1px solid #f5c6cb; /* Viền hồng */
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+            .validation-summary-errors ul {
+                margin: 0;
+                padding-left: 20px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <h2 class="register-title">@ViewBag.Title</h2>
+
+        <div class="register-form-body">
+            @using (Html.BeginForm("DangKy", "Account", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                @* Hiển thị các lỗi chung (không thuộc về 1 trường cụ thể).
+                    Khối `if` kiểm tra ViewData.ModelState[""] đã được loại bỏ vì
+                    Html.ValidationSummary(false, ...) đã xử lý việc này.
+                *@
+                @Html.ValidationSummary(false, "", new { @class = "validation-summary-errors" })
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.HOTEN, "Họ tên")
+                    @Html.EditorFor(model => model.HOTEN, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.HOTEN, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.TAIKHOAN, "Tài khoản")
+                    @Html.EditorFor(model => model.TAIKHOAN, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.TAIKHOAN, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.MATKHAU, "Mật khẩu")
+                    @Html.PasswordFor(model => model.MATKHAU, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.MATKHAU, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EMAIL, "Email")
+                    @Html.EditorFor(model => model.EMAIL, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.EMAIL, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.DIACHI, "Địa chỉ")
+                    @Html.EditorFor(model => model.DIACHI, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.DIACHI, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group" style="margin-top: 30px;">
+                    <input type="submit" value="Tạo tài khoản" class="register-button" />
+                </div>
+            }
+        </div>
+    </div>
+
+</body>
+</html>

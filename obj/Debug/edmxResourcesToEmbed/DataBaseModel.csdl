@@ -128,13 +128,14 @@
     <Key>
       <PropertyRef Name="MAHOADON" />
     </Key>
-    <Property Name="MAHOADON" Type="Int32" Nullable="false" />
+    <Property Name="MAHOADON" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
     <Property Name="MAKHACHHANG" Type="Decimal" Precision="18" Scale="0" />
     <Property Name="NGAY" Type="DateTime" Precision="3" />
     <Property Name="TONGTIEN" Type="Decimal" Precision="18" Scale="0" />
     <NavigationProperty Name="PARTY" Relationship="Self.FK_tbHOADON_PARTY" FromRole="tbHOADON" ToRole="PARTY" />
     <NavigationProperty Name="tbCHITIETHOADON" Relationship="Self.FK_tbCHITIETHOADON_tbHOADON" FromRole="tbHOADON" ToRole="tbCHITIETHOADON" />
     <NavigationProperty Name="tbKHANHHANG" Relationship="Self.FK_tbHOADON_tbKHANHHANG" FromRole="tbHOADON" ToRole="tbKHANHHANG" />
+    <Property Name="TrangThai" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
   </EntityType>
   <EntityType Name="tbKHANHHANG">
     <Key>
@@ -149,6 +150,7 @@
     <Property Name="TAIKHOAN" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="MATKHAU" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
     <NavigationProperty Name="tbHOADON" Relationship="Self.FK_tbHOADON_tbKHANHHANG" FromRole="tbKHANHHANG" ToRole="tbHOADON" />
+    <NavigationProperty Name="tbGIOHANG" Relationship="dbQUANLYBANHANGModel.FK_GioHang_KhachHang" FromRole="tbKHANHHANG" ToRole="tbGIOHANG" />
   </EntityType>
   <EntityType Name="tbSANPHAM">
     <Key>
@@ -163,6 +165,7 @@
     <Property Name="MADANHMUC" Type="Int32" />
     <NavigationProperty Name="tbCHITIETHOADON" Relationship="Self.FK_tbCHITIETHOADON_tbSANPHAM" FromRole="tbSANPHAM" ToRole="tbCHITIETHOADON" />
     <NavigationProperty Name="tbDANHMUC" Relationship="Self.FK_tbSANPHAM_tbDANHMUC" FromRole="tbSANPHAM" ToRole="tbDANHMUC" />
+    <NavigationProperty Name="tbGIOHANG" Relationship="dbQUANLYBANHANGModel.FK_GioHang_SanPham" FromRole="tbSANPHAM" ToRole="tbGIOHANG" />
   </EntityType>
   <Association Name="C_FK__GENDER__GENDER_T__416EA7D8">
     <End Role="GENDER_TYPE" Type="Self.GENDER_TYPE" Multiplicity="1" />
@@ -386,6 +389,46 @@
       <Parameter Name="MOTA" Mode="In" Type="String" />
       <Parameter Name="MADANHMUC" Mode="In" Type="Int32" />
     </FunctionImport>
+    <EntitySet Name="sysdiagrams" EntityType="dbQUANLYBANHANGModel.sysdiagrams" />
+    <FunctionImport Name="sp_alterdiagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+      <Parameter Name="version" Mode="In" Type="Int32" />
+      <Parameter Name="definition" Mode="In" Type="Binary" />
+    </FunctionImport>
+    <FunctionImport Name="sp_creatediagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+      <Parameter Name="version" Mode="In" Type="Int32" />
+      <Parameter Name="definition" Mode="In" Type="Binary" />
+    </FunctionImport>
+    <FunctionImport Name="sp_dropdiagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="sp_helpdiagramdefinition" ReturnType="Collection(dbQUANLYBANHANGModel.sp_helpdiagramdefinition_Result)">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="sp_helpdiagrams" ReturnType="Collection(dbQUANLYBANHANGModel.sp_helpdiagrams_Result)">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="sp_renamediagram">
+      <Parameter Name="diagramname" Mode="In" Type="String" />
+      <Parameter Name="owner_id" Mode="In" Type="Int32" />
+      <Parameter Name="new_diagramname" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="sp_upgraddiagrams" />
+    <EntitySet Name="tbGIOHANG" EntityType="dbQUANLYBANHANGModel.tbGIOHANG" />
+    <AssociationSet Name="FK_GioHang_KhachHang" Association="dbQUANLYBANHANGModel.FK_GioHang_KhachHang">
+      <End Role="tbKHANHHANG" EntitySet="tbKHANHHANG" />
+      <End Role="tbGIOHANG" EntitySet="tbGIOHANG" />
+    </AssociationSet>
+    <AssociationSet Name="FK_GioHang_SanPham" Association="dbQUANLYBANHANGModel.FK_GioHang_SanPham">
+      <End Role="tbSANPHAM" EntitySet="tbSANPHAM" />
+      <End Role="tbGIOHANG" EntitySet="tbGIOHANG" />
+    </AssociationSet>
   </EntityContainer>
   <ComplexType Name="psGetTableDANHMUC_Result">
     <Property Type="Int64" Name="autoicrement" Nullable="true" />
@@ -411,4 +454,61 @@
     <Property Type="String" Name="MOTA" Nullable="true" />
     <Property Type="Int32" Name="MADANHMUC" Nullable="true" />
   </ComplexType>
+  <EntityType Name="sysdiagrams">
+    <Key>
+      <PropertyRef Name="diagram_id" />
+    </Key>
+    <Property Name="name" Type="String" Nullable="false" MaxLength="128" FixedLength="false" Unicode="true" />
+    <Property Name="principal_id" Type="Int32" Nullable="false" />
+    <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="version" Type="Int32" />
+    <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+  </EntityType>
+  <ComplexType Name="sp_helpdiagramdefinition_Result">
+    <Property Type="Int32" Name="version" Nullable="true" />
+    <Property Type="Binary" Name="definition" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="sp_helpdiagrams_Result">
+    <Property Type="String" Name="Database" Nullable="true" MaxLength="128" />
+    <Property Type="String" Name="Name" Nullable="false" MaxLength="128" />
+    <Property Type="Int32" Name="ID" Nullable="false" />
+    <Property Type="String" Name="Owner" Nullable="true" MaxLength="128" />
+    <Property Type="Int32" Name="OwnerID" Nullable="false" />
+  </ComplexType>
+  <EntityType Name="tbGIOHANG">
+    <Key>
+      <PropertyRef Name="MaGioHang" />
+    </Key>
+    <Property Name="MaGioHang" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="MaKhachHang" Type="Decimal" Nullable="false" Precision="18" Scale="0" />
+    <Property Name="MaSanPham" Type="Int32" Nullable="false" />
+    <Property Name="SoLuong" Type="Int32" Nullable="false" />
+    <Property Name="NgayTao" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="tbKHANHHANG" Relationship="dbQUANLYBANHANGModel.FK_GioHang_KhachHang" FromRole="tbGIOHANG" ToRole="tbKHANHHANG" />
+    <NavigationProperty Name="tbSANPHAM" Relationship="dbQUANLYBANHANGModel.FK_GioHang_SanPham" FromRole="tbGIOHANG" ToRole="tbSANPHAM" />
+  </EntityType>
+  <Association Name="FK_GioHang_KhachHang">
+    <End Type="dbQUANLYBANHANGModel.tbKHANHHANG" Role="tbKHANHHANG" Multiplicity="1" />
+    <End Type="dbQUANLYBANHANGModel.tbGIOHANG" Role="tbGIOHANG" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbKHANHHANG">
+        <PropertyRef Name="MAKHACHHANG" />
+      </Principal>
+      <Dependent Role="tbGIOHANG">
+        <PropertyRef Name="MaKhachHang" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_GioHang_SanPham">
+    <End Type="dbQUANLYBANHANGModel.tbSANPHAM" Role="tbSANPHAM" Multiplicity="1" />
+    <End Type="dbQUANLYBANHANGModel.tbGIOHANG" Role="tbGIOHANG" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbSANPHAM">
+        <PropertyRef Name="MASANPHAM" />
+      </Principal>
+      <Dependent Role="tbGIOHANG">
+        <PropertyRef Name="MaSanPham" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
 </Schema>
